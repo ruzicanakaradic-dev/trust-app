@@ -16,7 +16,8 @@ Aplikacija za vođenje porudžbina domaćih kolača: porudžbine, kupci, kalenda
 - **Nalozi**: samo superuser pravi i briše naloge (PocketBase admin → `users` → New record).
   Javna registracija je isključena (Create/Delete rule = Superusers only).
 - **Podsetnici**: in-app alarm (`ReminderWatcher` → `/api/reminders`) i web push
-  (`/api/cron/reminders`, Vercel Cron + GitHub Actions, `CRON_SECRET`). Push ide samo na uređaje vlasnice porudžbine.
+  (`/api/cron/reminders`, `CRON_SECRET`). Zove ga Railway cron na 15 min (`railway-cron/`, `docs/railway-cron.md`);
+  Vercel Cron (jednom dnevno) i GitHub Actions (neredovan raspored) su rezerva. Push ide samo na uređaje vlasnice porudžbine.
 - **Slika primera** na porudžbini je PocketBase fajl (polje `slika`); forma i dalje šalje data URL.
 - PocketBase ne čuva NULL (prazan tekst = "", prazan broj = 0); `toOrder()`/`toCustomer()` u `data.ts`
   vraćaju null gde "prazno" znači "nije uneto". Datumi su tekst `YYYY-MM-DD` (kao ranije), bez UTC pomeranja.
