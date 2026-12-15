@@ -135,6 +135,8 @@ Asistent odgovara kupcima tek kad je u istim podešavanjima **uključen**. Za pr
 Korak „Pozovi /api/cron/asistent“ je dodat u `.github/workflows/reminders.yml` i koristi isti secret
 `CRON_SECRET` koji već postoji. Novi secret nije potreban.
 
+GitHub raspored kasni i preskače pokretanja, pa iste rute redovno zove Railway cron (`docs/railway-cron.md`).
+
 Provera posle merge-a: GitHub → Actions → „Podsetnici (push notifikacije)“ → Run workflow. Oba koraka treba da
 prođu. Korak asistenta ne obara posao ako padne, pa pogledaj njegov ispis: treba JSON sa `"ok":true` i brojevima.
 
