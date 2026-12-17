@@ -188,6 +188,13 @@ Podešavanje Meta aplikacije: `docs/asistent-meta-podesavanje.md`.
   (`kanali/instagram-nastavak.ts`, samo `CRON_SECRET`, koraci do 45 s); rezerva je korak „nastavak“ u cronu. Trajno preuzet,
   pauziran i razgovor koji je asistent predao se ne nastavljaju sami. Pre slanja `mozak.ts` ponovo čita razgovor
   (`odgovorJeSuvisan`): ako se vlasnica javila dok je model pisao, odgovor se ne šalje.
+- **Poruke vlasnice za model:** `porukeZaModel` (prompt.ts) NIKAD ne šalje poruke `smer = ruzica` kao asistentove (`assistant`):
+  idu u korisničku ulogu, uokvirene `OZNAKA_VLASNICE_POCETAK` / `_KRAJ`, a PRAVILA (odeljak „PORUKE VLASNICE“) kažu da je to
+  njena reč, koju asistent ne ispravlja. Ranije ih je model video kao svoje i „ispravljao“ (17.12. povukao njenu cenu dostave).
+  Kupčev tekst ne sme da glumi oznaku (`bezOznakeVlasnice`).
+- **Samo „hvala“:** `zatvaranje-pravila.ts` (`kupacSamoZatvara`): kad su sve kupčeve poruke posle naše poslednje samo
+  zahvalnost/potvrda/emoji, a mi ga nismo ništa pitali, `mozak.ts` ne odgovara (`samo_zahvalnost`). Ako je razgovor vodila
+  vlasnica, `rezim_do` se vraća na kraj dana (ostaje kod nje). „Da“, „može“, „hoću“ nisu zatvaranje.
 - **Cron asistenta:** `/api/cron/asistent` (samo `Authorization: Bearer CRON_SECRET`; bez tajne zatvoren), zove ga
   GitHub Actions na 30 min: obnova IG tokena (< 10 dana), jedan follow-up po razgovoru (09–21 h), podsetnik za
   nacrt > 24 h (`nacrti_porudzbina.podsetnik_poslat`), istek nacrta, brisanje poruka starijih od 180 dana.
