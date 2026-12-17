@@ -20,6 +20,8 @@ import {
 import { porukeZaModel, sistemskiPrompt } from "@/lib/asistent/prompt";
 import { adreseSlikaZaModel } from "@/lib/asistent/prilozi";
 import { preuzmiSlikeZaModel } from "@/lib/asistent/slike";
+import { kupacSamoZatvara } from "@/lib/asistent/zatvaranje-pravila";
+import { krajDanaBeograd } from "@/lib/asistent/kanali/instagram-pravila";
 import {
   BEZ_POTROSNJE,
   PODRAZUMEVANI_MODEL,
@@ -72,6 +74,7 @@ export type RazlogPreskakanja =
   | "novija_poruka" // posle ove je stigla novija poruka kupca; nju obrađuje drugi poziv
   | "zauzeto" // razgovor obrađuje drugi poziv i nije završio na vreme
   | "nema_poruke" // nema kupčeve poruke na koju treba odgovoriti
+  | "samo_zahvalnost" // kupac je samo zahvalio ili potvrdio („hvala“, „ok“), a nismo ga ništa pitali
   | "nema_razgovora"
   | "nema_podesavanja"; // korisnici asistent nije omogućen
 
@@ -289,6 +292,17 @@ async function obradiZakljucan(userId: string, razgovorId: string, opcije: Opcij
   // (poslednja je poruka vlasnice ili asistenta), ništa se ne dira.
   const istorija = await poslednjePoruke(userId, razgovorId, PORUKA_U_ISTORIJI);
   if (!porukeZaModel(istorija)) return { status: "preskoceno", razlog: "nema_poruke" };
+  // Kupac je samo zahvalio ili potvrdio („hvala“, „ok“, „naravno, hvala“, emoji), a
+  // poslednja naša poruka nije bila pitanje: ne traži odgovor, asistent ćuti. Ako je
+  // razgovor vodila vlasnica (istekao je njen rok od 10 min), ostaje kod nje do kraja
+  // dana, kao posle njene ručne poruke: sledeća prava poruka kupca opet daje 10 min.
+  if (kupacSamoZatvara(istorija)) {
+    if (odluka.vratiNaBot && razgovor.rezim === "ruzica") {
+      await izmeniRazgovor(userId, razgovorId, { rezim_do: krajDanaBeograd(sada).toISOString() });
+    }
+    if (test) await upisiPoruku(userId, razgovorId, { smer: "sistem", tekst: "Kupac je samo zahvalio ili potvrdio, pa asistent ne odgovara." });
+    return { status: "preskoceno", razlog: "samo_zahvalnost" };
+  }
   if (odluka.vratiNaBot) {
     await izmeniRazgovor(userId, razgovorId, { rezim: "bot", rezim_do: null });
     razgovor.rezim = "bot";
